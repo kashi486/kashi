@@ -1,0 +1,11 @@
+{
+  "name": "kashi",
+  "owner": { "name": "kashi" },
+  "plugins": [
+    {
+      "name": "ctrip-trip-planner",
+      "source": "./",
+      "description": "携程页面整页截图 + 多目标蚁群优化旅行路线规划"
+    }
+  ]
+}
