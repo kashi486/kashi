@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f0f2f5; --text: #1a1d21; --muted: #5d6673;
+  --border: #e1e4e8; --accent: #2563d9; --accent-weak: #e7effc; --warn: #b4540a; --warn-bg: #fff3e3;
+  --good: #1d7f53; --good-bg: #e4f5ec; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121417; --surface: #1b1e23; --surface-2: #23272d; --text: #e8eaed; --muted: #9aa3ae;
+    --border: #2e333a; --accent: #6f9cf5; --accent-weak: #1f2a3d; --warn: #f0a35e; --warn-bg: #33261a;
+    --good: #5cc795; --good-bg: #17302a; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121417; --surface: #1b1e23; --surface-2: #23272d; --text: #e8eaed; --muted: #9aa3ae;
+  --border: #2e333a; --accent: #6f9cf5; --accent-weak: #1f2a3d; --warn: #f0a35e; --warn-bg: #33261a;
+  --good: #5cc795; --good-bg: #17302a; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.55 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 20px 16px 48px; }
+header h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: .2px; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+nav.views { display: flex; gap: 6px; margin: 18px 0 16px; overflow-x: auto; padding-bottom: 2px; }
+nav.views button, .seg button, .chip {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px;
+  padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+nav.views button[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; }
+.card h2 { font-size: 16px; margin: 0 0 12px; }
+.card h2 small { font-weight: 400; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
+.kpi .l { color: var(--muted); font-size: 12px; }
+.kpi .v { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.kpi .s { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.stack { display: grid; gap: 14px; }
+.note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+.banner { background: var(--accent-weak); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px;
+  display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; }
+.warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 10px; }
+.link-btn { border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
+/* 时间线 */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline > li { position: relative; padding: 0 0 14px 34px; }
+.timeline > li::before { content: ""; position: absolute; left: 13px; top: 26px; bottom: 0; width: 2px; background: var(--border); }
+.timeline > li:last-child::before { display: none; }
+.tl-icon { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--border); font-size: 14px; }
+.tl-title { font-weight: 600; }
+.tl-sub { color: var(--muted); font-size: 13px; }
+.tl-box { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin-top: 6px; font-size: 13px; }
+.price { font-variant-numeric: tabular-nums; font-weight: 600; }
+/* 每日行程 */
+.days { display: grid; gap: 12px; }
+.day h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.day h3 .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.badge { font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.badge.rain { background: var(--accent-weak); color: var(--accent); }
+.stops { list-style: none; margin: 0; padding: 0; }
+.stops li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--border); }
+.stops li:first-child { border-top: 0; }
+.num { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; margin-top: 1px; }
+.stops b { font-weight: 600; }
+.stops small { display: block; color: var(--muted); font-size: 12px; }
+.daysum { font-size: 12px; color: var(--muted); margin-top: 6px; }
+/* 地图 */
+#map { height: 460px; border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+.map-fallback { height: 100%; display: grid; place-items: center; color: var(--muted); font-size: 13px; padding: 20px; text-align: center; }
+.pin { width: 24px; height: 24px; border-radius: 50%; color: #fff; font: 600 12px/24px sans-serif; text-align: center;
+  border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.pin.hotel { background: #1a1d21; font-size: 13px; }
+.pin.cand { background: #8a939e; font-size: 12px; opacity: .85; }
+.leaflet-popup-content { font-size: 13px; line-height: 1.5; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { padding: 3px 10px; font-size: 13px; }
+/* 图表 */
+svg.scatter { width: 100%; height: auto; display: block; }
+svg.scatter text { fill: var(--muted); font-size: 11px; }
+svg.scatter .axis { stroke: var(--border); }
+svg.scatter .pt { cursor: pointer; transition: r .15s; }
+svg.scatter .pt:hover { stroke: var(--text); stroke-width: 1.5; }
+svg.scatter .sel { fill: none; stroke: var(--text); stroke-width: 2; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--surface-2); margin: 8px 0 6px; }
+.bar span { display: block; height: 100%; }
+/* 表格 */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 150px; }
+th { color: var(--muted); font-weight: 500; cursor: pointer; user-select: none; }
+th[aria-sort] { color: var(--text); }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr.on { background: var(--accent-weak); }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; background: var(--good-bg); color: var(--good); margin-left: 4px; }
+.empty { color: var(--muted); font-size: 14px; padding: 40px 0; text-align: center; }
+footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
+@media (max-width: 860px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #map { height: 340px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </header>
+  <nav class="views" id="views" role="tablist"></nav>
+  <main id="app"></main>
+  <footer>
+    价格为采集时携程页面上的价格；交通时间来自路网计算或估算，不含实时路况。地图线路为景点之间的连线示意，不是实际行车路线。预订前请在携程上再次核对。
+  </footer>
+</div>
+<script id="report-data" type="application/json">__DATA__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("report-data").textContent);
+  var DAY_COLORS = ["#2563d9", "#e0621f", "#1d9a64", "#a447c9", "#c99a12", "#d8436f", "#1f9bb0", "#6b7a2a"];
+  var app = document.getElementById("app");
+  var map = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function yuan(v) { return "¥" + Math.round(Number(v) || 0).toLocaleString("zh-CN"); }
+  function hrs(m) { return (Number(m) / 60).toFixed(1); }
+  function sum(arr, f) { return arr.reduce(function (a, x) { return a + f(x); }, 0); }
+
+  // ---------- 视图与状态 ----------
+  var views = [];
+  if (DATA.multicity) views.push({ key: "multi", label: "🧭 多城市方案" });
+  DATA.cities.forEach(function (c, i) { views.push({ key: "city" + i, label: "📍 " + c.name }); });
+  var state = {
+    view: (views[0] || {}).key,
+    multi: { pick: "recommended", custom: null },
+    city: DATA.cities.map(function () { return { pick: "recommended", custom: null, day: 0, hotel: null, sort: { key: "weighted", dir: 1 } }; })
+  };
+  var fromHash = decodeURIComponent(location.hash.slice(1));
+  if (views.some(function (v) { return v.key === fromHash; })) state.view = fromHash;
+
+  document.getElementById("title").textContent = DATA.title || "行程规划结果";
+  document.getElementById("subtitle").textContent = "生成于 " + DATA.generated_at + " · 由 ctrip-trip-planner 的优化结果生成";
+  document.title = DATA.title || "行程规划结果";
+
+  function renderViews() {
+    var nav = document.getElementById("views");
+    nav.innerHTML = views.map(function (v) {
+      return '<button role="tab" data-view="' + v.key + '" aria-selected="' + (v.key === state.view) + '">' + esc(v.label) + "</button>";
+    }).join("");
+    nav.style.display = views.length > 1 ? "" : "none";
+    nav.onclick = function (e) {
+      var b = e.target.closest("button[data-view]");
+      if (!b) return;
+      state.view = b.dataset.view;
+      history.replaceState(null, "", "#" + state.view);
+      render();
+    };
+  }
+
+  function render() {
+    renderViews();
+    if (map) { map.remove(); map = null; }
+    if (!state.view) { app.innerHTML = '<div class="empty">没有找到可展示的结果。请先运行 moaco.py / compare_hotels.py / multicity.py。</div>'; return; }
+    if (state.view === "multi") renderMulti();
+    else renderCity(Number(state.view.slice(4)));
+  }
+
+  // ---------- 通用：帕累托散点图 ----------
+  // pts: [{x, y, r, color, key, title}]，selKey: 当前选中
+  function scatter(pts, opt) {
+    var W = 520, H = 300, L = 54, R = 14, T = 14, B = 40;
+    if (!pts.length) return "";
+    var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    if (x1 - x0 < 1e-9) { x0 -= 1; x1 += 1; }
+    if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; }
+    var px = function (v) { return L + (v - x0) / (x1 - x0) * (W - L - R); };
+    var py = function (v) { return H - B - (v - y0) / (y1 - y0) * (H - T - B); };
+    var g = "";
+    for (var i = 0; i <= 4; i++) {
+      var xv = x0 + (x1 - x0) * i / 4, yv = y0 + (y1 - y0) * i / 4;
+      g += '<line class="axis" x1="' + px(xv) + '" x2="' + px(xv) + '" y1="' + T + '" y2="' + (H - B) + '" stroke-dasharray="2 3"/>';
+      g += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + py(yv) + '" y2="' + py(yv) + '" stroke-dasharray="2 3"/>';
+      g += '<text x="' + px(xv) + '" y="' + (H - B + 16) + '" text-anchor="middle">' + esc(opt.fx(xv)) + "</text>";
+      g += '<text x="' + (L - 6) + '" y="' + (py(yv) + 4) + '" text-anchor="end">' + esc(opt.fy(yv)) + "</text>";
+    }
+    g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(opt.xl) + "</text>";
+    g += '<text transform="translate(12 ' + ((T + H - B) / 2) + ') rotate(-90)" text-anchor="middle">' + esc(opt.yl) + "</text>";
+    var sel = "";
+    pts.forEach(function (p, i) {
+      g += '<circle class="pt" data-i="' + i + '" cx="' + px(p.x) + '" cy="' + py(p.y) + '" r="' + p.r + '" fill="' + p.color + '" fill-opacity=".85"><title>' + esc(p.title) + "</title></circle>";
+      if (p.key === opt.selKey) sel = '<circle class="sel" cx="' + px(p.x) + '" cy="' + py(p.y) + '" r="' + (p.r + 5) + '"/>';
+    });
+    return '<svg class="scatter" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.aria) + '">' + g + sel + "</svg>";
+  }
+  function bindScatter(el, pts, onPick) {
+    el.querySelectorAll(".pt").forEach(function (c) {
+      c.addEventListener("click", function () { onPick(pts[Number(c.dataset.i)]); });
+    });
+  }
+
+  // ---------- 多城市 ----------
+  var M_PICKS = { recommended: "⭐ 推荐", cheapest: "最省钱", fastest: "最省时", most_comfortable: "最舒适" };
+  function sigM(p) {
+    return JSON.stringify([p.order, p.nights, (p.legs || []).map(function (o) { return o ? o.id : "-"; }),
+      (p.hotels || []).map(function (h) { return h ? h.name : "-"; })]);
+  }
+  function renderMulti() {
+    var M = DATA.multicity, cfg = M.config, res = M.result;
+    var plan = state.multi.custom || res.picks[state.multi.pick];
+    var people = cfg.people || 1;
+    var stops = [cfg.origin].concat(plan.order).concat(cfg.return_to ? [cfg.return_to] : []);
+    var legCost = sum(plan.legs.filter(Boolean), function (o) { return Number(o.price) * people; });
+    var hotelCost = plan.objectives.cost - legCost;
+    var pickBtns = Object.keys(M_PICKS).map(function (k) {
+      return '<button data-pick="' + k + '" aria-pressed="' + (!state.multi.custom && state.multi.pick === k) + '">' + M_PICKS[k] + "</button>";
+    }).join("");
+
+    var tl = "";
+    plan.legs.forEach(function (o, a) {
+      var frm = stops[a], to = stops[a + 1], date = plan.dates[a];
+      if (!o) {
+        tl += '<li><span class="tl-icon">⚠️</span><div class="tl-title">' + esc(date) + " · " + esc(frm) + " → " + esc(to) +
+          '</div><div class="warn">没有采集到这一天的班次，请在携程上补搜后重跑 multicity.py</div></li>';
+      } else {
+        var icon = o.mode === "高铁" ? "🚄" : "✈️";
+        tl += '<li><span class="tl-icon">' + icon + '</span><div class="tl-title">' + esc(date) + " · " + esc(frm) + " → " + esc(to) + "</div>" +
+          '<div class="tl-sub">' + esc(o.mode) + " " + esc(o.id) + " · " + esc(o.dep) + "–" + esc(o.arr) +
+          (o.from_station ? " · " + esc(o.from_station) + " → " + esc(o.to_station) : "") +
+          (o.direct === false ? " · 经停/中转" : "") + (o.on_time_rate ? " · 准点率 " + Math.round(o.on_time_rate * 100) + "%" : "") +
+          '</div><div class="tl-sub"><span class="price">' + yuan(o.price) + "</span> × " + people + " 人" +
+          (o.source ? ' · <a href="' + esc(o.source) + '" target="_blank" rel="noopener">携程页面</a>' : "") + "</div></li>";
+      }
+      if (a < plan.order.length) {
+        var h = plan.hotels[a], n = plan.nights[a];
+        tl += '<li><span class="tl-icon">🏨</span><div class="tl-title">在' + esc(plan.order[a]) + "住 " + n + " 晚</div>" +
+          (h ? '<div class="tl-box"><b>' + esc(h.name) + "</b><br>" + yuan(h.price_per_night) + " / 晚 · 评分 " + esc(h.rating) +
+            (h.commute_min_per_day ? " · 每天通勤约 " + h.commute_min_per_day + " 分钟" : "") +
+            ' · 住宿 <span class="price">' + yuan(h.price_per_night * n * (cfg.rooms || 1)) + "</span>" +
+            (h.source ? ' · <a href="' + esc(h.source) + '" target="_blank" rel="noopener">携程页面</a>' : "") + "</div>"
+            : '<div class="tl-sub">还没有这个城市的候选酒店</div>') + "</li>";
+      }
+    });
+
+    var front = res.pareto_front || [];
+    var incs = front.map(function (p) { return p.objectives.inconvenience; });
+    var iMax = Math.max.apply(null, incs.concat([1]));
+    function incColor(v) { return v <= iMax / 3 ? "var(--good)" : v <= iMax * 2 / 3 ? "#c99a12" : "var(--warn)"; }
+    var pts = front.map(function (p) {
+      return { x: p.objectives.cost, y: p.objectives.time_min / 60, r: 6, color: incColor(p.objectives.inconvenience), key: sigM(p), plan: p,
+        title: p.order.join("→") + "\n" + yuan(p.objectives.cost) + " · " + hrs(p.objectives.time_min) + " 小时 · 不便 " + p.objectives.inconvenience };
+    });
+
+    app.innerHTML =
+      '<div class="seg" id="picks">' + pickBtns + "</div>" +
+      (state.multi.custom ? '<div class="banner"><span>正在查看帕累托图上选中的方案</span><button class="link-btn" id="back">回到代表方案</button></div>' : "") +
+      '<div class="kpis">' +
+      '<div class="kpi"><div class="l">总花费</div><div class="v">' + yuan(plan.objectives.cost) + '</div><div class="s">交通 ' + yuan(legCost) + " · 住宿 " + yuan(hotelCost) + "</div></div>" +
+      '<div class="kpi"><div class="l">路上 + 市内通勤</div><div class="v">' + hrs(plan.objectives.time_min) + ' 小时</div><div class="s">门到门，含提前到站</div></div>' +
+      '<div class="kpi"><div class="l">不便指数</div><div class="v">' + plan.objectives.inconvenience + '</div><div class="s">早起、晚到、中转、准点率、酒店评分</div></div>' +
+      '<div class="kpi"><div class="l">路线</div><div class="v" style="font-size:16px">' + esc(stops.join(" → ")) + '</div><div class="s">各住 ' + plan.nights.join(" / ") + " 晚，共 " + (cfg.total_nights || sum(plan.nights, Number)) + " 晚 · " + people + " 人</div></div>" +
+      "</div>" +
+      '<div class="grid2"><div class="card"><h2>行程时间线</h2><ul class="timeline">' + tl + "</ul></div>" +
+      '<div class="stack"><div class="card"><h2>帕累托前沿<small>' + front.length + ' 个方案，点击查看</small></h2><div id="sc">' +
+      scatter(pts, { fx: yuan, fy: function (v) { return v.toFixed(0); }, xl: "总花费（元）", yl: "路上+通勤（小时）", selKey: sigM(plan), aria: "多城市方案的花费与时间" }) +
+      '</div><div class="legend"><span><i style="background:var(--good)"></i>不便少</span><span><i style="background:#c99a12"></i>中等</span><span><i style="background:var(--warn)"></i>不便多</span></div>' +
+      '<p class="note">越靠左下越好。没有哪个点能在三个目标上同时胜过前沿上的点，选哪个取决于你更看重什么。</p></div>' +
+      '<div class="card"><h2>花费构成</h2><div class="bar"><span style="width:' + (legCost / plan.objectives.cost * 100) + '%;background:var(--accent)"></span><span style="width:' + (hotelCost / plan.objectives.cost * 100) + '%;background:#c99a12"></span></div>' +
+      '<div class="legend"><span><i style="background:var(--accent)"></i>交通 ' + yuan(legCost) + '</span><span><i style="background:#c99a12"></i>住宿 ' + yuan(hotelCost) + "</span></div>" +
+      '<p class="note">不含各城市的门票和市内交通，这部分见各城市页面。</p></div></div></div>';
+
+    document.getElementById("picks").onclick = function (e) {
+      var b = e.target.closest("button[data-pick]");
+      if (!b) return;
+      state.multi.pick = b.dataset.pick; state.multi.custom = null; render();
+    };
+    var back = document.getElementById("back");
+    if (back) back.onclick = function () { state.multi.custom = null; render(); };
+    bindScatter(document.getElementById("sc"), pts, function (p) { state.multi.custom = p.plan; render(); });
+  }
+
+  // ---------- 单城市 ----------
+  var C_PICKS = { recommended: "⭐ 推荐", fastest: "最省时", cheapest: "最省钱", best_experience: "体验最佳" };
+  function sigC(p) { return JSON.stringify(p.days.map(function (d) { return d.stops.map(function (s) { return s.id; }); })); }
+
+  function renderCity(i) {
+    var C = DATA.cities[i], st = state.city[i], trip = C.trip || { pois: [] };
+    var pois = {};
+    (trip.pois || []).forEach(function (p, k) { pois[String(p.id != null ? p.id : k)] = p; });
+    var hotelsByName = {};
+    [trip.hotel].concat(trip.hotels || [], trip.hotel_candidates || []).forEach(function (h) { if (h) hotelsByName[h.name] = h; });
+    var weather = {};
+    (trip.weather || []).forEach(function (w) { weather[w.day] = w; });
+
+    var plan = null, banner = "";
+    var hotelRow = st.hotel && C.hotels ? C.hotels.hotels.filter(function (h) { return h.name === st.hotel; })[0] : null;
+    if (hotelRow && hotelRow.plan) {
+      plan = hotelRow.plan;
+      banner = '<div class="banner"><span>正在查看：住在 <b>' + esc(st.hotel) + "</b> 时的推荐路线</span><button class=\"link-btn\" id=\"back\">回到算法方案</button></div>";
+    } else if (C.result) {
+      plan = st.custom || C.result.picks[st.pick];
+      if (st.custom) banner = '<div class="banner"><span>正在查看帕累托图上选中的方案</span><button class="link-btn" id="back">回到代表方案</button></div>';
+    }
+
+    var html = "";
+    if (C.result) {
+      html += '<div class="seg" id="picks">' + Object.keys(C_PICKS).map(function (k) {
+        return '<button data-pick="' + k + '" aria-pressed="' + (!st.custom && !st.hotel && st.pick === k) + '">' + C_PICKS[k] + "</button>";
+      }).join("") + "</div>";
+    }
+    html += banner;
+
+    if (plan) {
+      var o = plan.objectives, nStops = sum(plan.days, function (d) { return d.stops.length; });
+      html += '<div class="kpis">' +
+        '<div class="kpi"><div class="l">交通 + 等待</div><div class="v">' + hrs(o.time) + ' 小时</div><div class="s">' + o.time + " 分钟，" + plan.days.length + " 天合计</div></div>" +
+        '<div class="kpi"><div class="l">门票 + 市内交通</div><div class="v">' + yuan(o.cost) + '</div><div class="s">不含住宿</div></div>' +
+        '<div class="kpi"><div class="l">体验分</div><div class="v">' + o.experience + '</div><div class="s">已按天气调整</div></div>' +
+        '<div class="kpi"><div class="l">景点</div><div class="v">' + nStops + ' 个</div><div class="s">' + (plan.unvisited && plan.unvisited.length ? "未安排 " + plan.unvisited.length + " 个" : "候选全部安排") + "</div></div></div>";
+
+      var chips = '<div class="chips" id="daychips"><button class="chip" data-day="0" aria-pressed="' + (st.day === 0) + '">全部</button>' +
+        plan.days.map(function (d) {
+          return '<button class="chip" data-day="' + d.day + '" aria-pressed="' + (st.day === d.day) + '"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:' + DAY_COLORS[(d.day - 1) % DAY_COLORS.length] + '"></i>第 ' + d.day + " 天</button>";
+        }).join("") + "</div>";
+
+      var days = plan.days.map(function (d) {
+        var color = DAY_COLORS[(d.day - 1) % DAY_COLORS.length];
+        var w = weather[d.day];
+        var wb = w ? '<span class="badge' + (w.rain_prob >= 40 ? " rain" : "") + '">' + esc(w.date || "") + " " + esc(w.desc) + " " + Math.round(w.t_min) + "–" + Math.round(w.t_max) + "°C" + (w.rain_prob ? " · 雨 " + w.rain_prob + "%" : "") + "</span>"
+          : d.rain_prob ? '<span class="badge rain">降雨概率 ' + d.rain_prob + "%</span>" : "";
+        var items = d.stops.map(function (s, k) {
+          var wait = s.arrive !== s.start ? " · " + s.arrive + " 到达，等开门" : "";
+          return '<li><span class="num" style="background:' + color + '">' + (k + 1) + "</span><div><b>" + esc(s.start) + "–" + esc(s.leave) + " " + esc(s.name) + "</b>" +
+            "<small>" + esc(s.mode || "交通") + "约 " + s.travel_min + " 分钟" + wait + " · 门票 " + yuan(s.price) + " · 体验 " + s.score + "</small></div></li>";
+        }).join("");
+        return '<div class="card day" data-day="' + d.day + '"' + (st.day && st.day !== d.day ? ' style="opacity:.45"' : "") + '><h3><span class="sw" style="background:' + color + '"></span>第 ' + d.day + " 天 " + wb + "</h3>" +
+          '<div class="tl-sub">🏨 ' + esc(d.hotel) + "</div>" +
+          (d.stops.length ? '<ul class="stops">' + items + '</ul><div class="daysum">' + (d.back_to_hotel ? d.back_to_hotel + " 回到酒店 · " : "") + "交通 " + d.travel_min + " 分钟 · 等待 " + d.wait_min + " 分钟 · 花费 " + yuan(d.cost) + "</div>"
+            : '<div class="tl-sub">自由活动 / 休息</div>') + "</div>";
+      }).join("");
+
+      var warns = "";
+      if (plan.missing_must_visit && plan.missing_must_visit.length) warns += '<div class="warn">必去景点没排进去：' + esc(plan.missing_must_visit.join("、")) + "</div>";
+      if (plan.underfilled_days && plan.underfilled_days.length) warns += '<div class="warn">第 ' + plan.underfilled_days.join("、") + " 天游玩时间偏少</div>";
+      if (plan.unvisited && plan.unvisited.length) warns += '<p class="note">未安排：' + esc(plan.unvisited.join("、")) + "</p>";
+
+      html += '<div class="grid2"><div class="card"><h2>路线地图<small>' + (C.matrix_source ? "交通时间来自 " + esc(C.matrix_source) : "交通时间为估算") + "</small></h2>" + chips + '<div id="map"></div>' + warns + "</div>" +
+        '<div class="days">' + days + "</div></div>";
+    } else {
+      html += '<div class="empty">这个城市还没有路线结果（result.json）。</div>';
+    }
+
+    var pts = [];
+    if (C.result && C.result.pareto_front && C.result.pareto_front.length) {
+      var exps = C.result.pareto_front.map(function (p) { return p.objectives.experience; });
+      var e0 = Math.min.apply(null, exps), e1 = Math.max.apply(null, exps);
+      pts = C.result.pareto_front.map(function (p) {
+        return { x: p.objectives.time, y: p.objectives.cost, r: 4 + (e1 > e0 ? (p.objectives.experience - e0) / (e1 - e0) * 6 : 3),
+          color: "var(--accent)", key: sigC(p), plan: p,
+          title: hrs(p.objectives.time) + " 小时 · " + yuan(p.objectives.cost) + " · 体验 " + p.objectives.experience + " · " + sum(p.days, function (d) { return d.stops.length; }) + " 个景点" };
+      });
+      var scCard = '<div class="card"><h2>帕累托前沿<small>' + pts.length + ' 个方案，点击在地图上查看</small></h2><div id="sc">' +
+        scatter(pts, { fx: function (v) { return hrs(v); }, fy: yuan, xl: "交通+等待（小时）", yl: "门票+交通（元）", selKey: plan && !st.hotel ? sigC(plan) : null, aria: "路线方案的时间与花费" }) +
+        '</div><p class="note">圆点越大，体验分越高。越靠左下越省时省钱。</p></div>';
+      html += C.hotels ? '<div class="grid2" style="margin-top:14px">' + hotelsCard(C, st) + scCard + "</div>"
+        : '<div class="grid2" style="margin-top:14px">' + scCard + "</div>";
+    } else if (C.hotels) {
+      html += '<div style="margin-top:14px">' + hotelsCard(C, st) + "</div>";
+    }
+
+    app.innerHTML = html;
+
+    var picks = document.getElementById("picks");
+    if (picks) picks.onclick = function (e) {
+      var b = e.target.closest("button[data-pick]");
+      if (!b) return;
+      st.pick = b.dataset.pick; st.custom = null; st.hotel = null; render();
+    };
+    var back = document.getElementById("back");
+    if (back) back.onclick = function () { st.custom = null; st.hotel = null; render(); };
+    var dc = document.getElementById("daychips");
+    if (dc) dc.onclick = function (e) {
+      var b = e.target.closest("button[data-day]");
+      if (!b) return;
+      st.day = Number(b.dataset.day); render();
+    };
+    var sc = document.getElementById("sc");
+    if (sc) bindScatter(sc, pts, function (p) { st.custom = p.plan; st.hotel = null; render(); });
+    bindHotels(C, st);
+    if (plan) drawMap(plan, trip, pois, hotelsByName, st, C);
+  }
+
+  function hotelsCard(C, st) {
+    if (!C.hotels) return "";
+    var rows = C.hotels.hotels.filter(function (h) { return h.feasible; }).slice();
+    var s = st.sort;
+    rows.sort(function (a, b) {
+      var va = a[s.key], vb = b[s.key];
+      if (s.key === "rating") { va = -Number(va); vb = -Number(vb); }
+      return (va > vb ? 1 : va < vb ? -1 : 0) * s.dir;
+    });
+    var cols = [["name", "酒店"], ["price_per_night", "每晚"], ["rating", "评分"], ["commute_min_per_day", "每天通勤"],
+      ["trip_cost", "门票+交通"], ["hotel_cost", "住宿"], ["total_cost", "合计"], ["stops", "景点"]];
+    var head = cols.map(function (c) {
+      return '<th data-k="' + c[0] + '"' + (s.key === c[0] ? ' aria-sort="' + (s.dir > 0 ? "ascending" : "descending") + '"' : "") + ">" + c[1] + (s.key === c[0] ? (s.dir > 0 ? " ↑" : " ↓") : "") + "</th>";
+    }).join("");
+    var body = rows.map(function (h) {
+      return '<tr data-name="' + esc(h.name) + '"' + (st.hotel === h.name ? ' class="on"' : "") + "><td>" + (h.name === C.hotels.recommended ? "⭐ " : "") + esc(h.name) +
+        (h.pareto ? '<span class="tag">帕累托</span>' : "") + "</td><td>" + yuan(h.price_per_night) + "</td><td>" + esc(h.rating) + "</td><td>" + h.commute_min_per_day +
+        " 分</td><td>" + yuan(h.trip_cost) + "</td><td>" + yuan(h.hotel_cost) + "</td><td><b>" + yuan(h.total_cost) + "</b></td><td>" + h.stops + "</td></tr>";
+    }).join("");
+    var bad = C.hotels.hotels.filter(function (h) { return !h.feasible; }).map(function (h) { return h.name; });
+    return '<div class="card"><h2>候选酒店对比<small>点击一行，看住在那里时的路线</small></h2><div class="tablewrap"><table id="htable"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table></div>" +
+      (bad.length ? '<div class="warn">排不出可行路线：' + esc(bad.join("、")) + "</div>" : "") +
+      '<p class="note">⭐ 为按权重推荐的酒店；“帕累托”表示没有别的酒店在合计花费、通勤、评分、体验上同时比它好。</p></div>';
+  }
+
+  function bindHotels(C, st) {
+    var t = document.getElementById("htable");
+    if (!t) return;
+    t.querySelector("thead").onclick = function (e) {
+      var th = e.target.closest("th[data-k]");
+      if (!th) return;
+      var k = th.dataset.k;
+      st.sort = { key: k, dir: st.sort.key === k ? -st.sort.dir : 1 };
+      render();
+    };
+    t.querySelector("tbody").onclick = function (e) {
+      var tr = e.target.closest("tr[data-name]");
+      if (!tr) return;
+      st.hotel = st.hotel === tr.dataset.name ? null : tr.dataset.name;
+      st.custom = null; st.day = 0;
+      render();
+    };
+  }
+
+  function drawMap(plan, trip, pois, hotelsByName, st, C) {
+    var el = document.getElementById("map");
+    if (!el) return;
+    if (!window.L) {
+      el.innerHTML = '<div class="map-fallback">地图库没有加载（可能是离线或网络受限），右侧的日程不受影响。</div>';
+      return;
+    }
+    map = L.map(el, { scrollWheelZoom: false });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    var pts = [];
+    function pin(cls, text, color) {
+      return L.divIcon({ className: "", html: '<div class="pin ' + cls + '"' + (color ? ' style="background:' + color + '"' : "") + ">" + text + "</div>", iconSize: [24, 24], iconAnchor: [12, 12] });
+    }
+    var usedHotels = {};
+    plan.days.forEach(function (d) {
+      if (st.day && st.day !== d.day) return;
+      var color = DAY_COLORS[(d.day - 1) % DAY_COLORS.length];
+      var h = hotelsByName[d.hotel];
+      var line = [];
+      if (h) { line.push([h.lat, h.lng]); usedHotels[h.name] = h; }
+      d.stops.forEach(function (s, k) {
+        var p = pois[String(s.id)];
+        if (!p) return;
+        line.push([p.lat, p.lng]);
+        pts.push([p.lat, p.lng]);
+        L.marker([p.lat, p.lng], { icon: pin("", k + 1, color), zIndexOffset: 100 }).addTo(map)
+          .bindPopup("<b>第 " + d.day + " 天 · " + esc(s.name) + "</b><br>" + esc(s.start) + "–" + esc(s.leave) + "<br>门票 " + yuan(s.price) + " · 体验 " + s.score +
+            (p.source ? '<br><a href="' + esc(p.source) + '" target="_blank" rel="noopener">携程页面</a>' : ""));
+      });
+      if (h && d.stops.length) line.push([h.lat, h.lng]);
+      if (line.length > 1) L.polyline(line, { color: color, weight: 4, opacity: .85 }).addTo(map);
+    });
+    Object.keys(usedHotels).forEach(function (n) {
+      var h = usedHotels[n];
+      pts.push([h.lat, h.lng]);
+      L.marker([h.lat, h.lng], { icon: pin("hotel", "🏨"), zIndexOffset: 200 }).addTo(map).bindPopup("<b>" + esc(h.name) + "</b>" + (h.price_per_night ? "<br>" + yuan(h.price_per_night) + " / 晚" : ""));
+    });
+    (trip.hotel_candidates || []).forEach(function (h) {
+      if (usedHotels[h.name]) return;
+      L.marker([h.lat, h.lng], { icon: pin("cand", "H") }).addTo(map).bindPopup("候选酒店：<b>" + esc(h.name) + "</b><br>" + yuan(h.price_per_night) + " / 晚 · 评分 " + esc(h.rating));
+    });
+    (plan.unvisited || []).forEach(function (name) {
+      var p = (trip.pois || []).filter(function (x) { return x.name === name; })[0];
+      if (!p) return;
+      L.circleMarker([p.lat, p.lng], { radius: 5, color: "#8a939e", weight: 1, fillOpacity: .5 }).addTo(map).bindPopup("未安排：" + esc(name));
+    });
+    if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 });
+    else map.setView([35, 110], 4);
+    setTimeout(function () { if (map) map.invalidateSize(); }, 50);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

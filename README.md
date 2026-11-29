@@ -12,6 +12,7 @@
 | 优化 | 多目标蚁群优化排每日路线 | `moaco.py` |
 | 优化 | 候选酒店对比（每家各跑一遍路线优化） | `compare_hotels.py` |
 | 优化 | 多城市：城市顺序 + 晚数 + 机票/高铁 + 酒店 | `multicity.py` |
+| 展示 | 结果网页：路线地图、每日行程、帕累托图、酒店对比表 | `report.py` |
 
 插件跑在你的 Claude 订阅里，用到的数据服务都免费，**不需要任何 API Key**。只有页面采集需要安装 Playwright，其余脚本只用 Python 标准库。
 
@@ -40,6 +41,14 @@ python3 -m pip install playwright
    - 把链接发过来；
    - 使用跟随模式：在弹出的浏览器里自己逛携程，每打开一个页面就自动整页截图。
 4. 确认 agent 筛选出来的景点表，然后就能拿到行程。
+5. 结果会生成一个网页，自动在浏览器里打开。网页内容包括：
+   - 地图上按天着色的路线
+   - 每日时间表和天气
+   - 可点击的帕累托方案图
+   - 可排序的酒店对比
+   - 多城市的航班、高铁加酒店时间线
+
+   可以先打开 [examples/report_demo.html](examples/report_demo.html) 看看效果（演示数据）。
 
 行程数据保存在 `trips/<行程名>/` 下，包括 `captures/`、`trip.json`、`matrix.json`、`result.json` 和 `plan.md`。这个目录已经写进 `.gitignore`，不会被上传。
 
@@ -54,6 +63,7 @@ python3 $S/weather.py trips/杭州/trip.json
 python3 $S/moaco.py trips/杭州/trip.json --matrix trips/杭州/matrix.json --md trips/杭州/plan.md
 python3 $S/compare_hotels.py trips/杭州/trip.json --matrix trips/杭州/matrix.json   # 比较候选酒店
 python3 $S/multicity.py trips/三城/multicity.json --md trips/三城/multicity.md       # 多城市机票+酒店
+python3 $S/report.py trips/三城 trips/杭州 --out trips/三城/report.html --open      # 生成结果网页
 ```
 
 ### 例子：北京、杭州、重庆三城怎么选机票和酒店
@@ -105,9 +115,12 @@ skills/plan-trip/
   scripts/moaco.py     多目标蚁群优化算法（单城市每日路线）
   scripts/compare_hotels.py  候选酒店对比
   scripts/multicity.py 多城市机票/高铁 + 酒店优化
+  scripts/report.py    生成结果网页
+  report/template.html 结果网页模板（Leaflet 地图 + 原生 SVG 图表）
   reference/schema.md  trip.json 格式说明
 examples/hangzhou.json 示例数据，含候选酒店（坐标和价格仅供演示）
 examples/multicity_demo.json 上海出发三城演示数据（班次、价格、酒店均为虚构）
+examples/report_demo.html    用演示数据生成的结果网页
 ```
 
 ## 说明
