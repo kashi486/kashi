@@ -49,15 +49,21 @@ def haversine_km(a, b):
     return 2 * r * math.asin(math.sqrt(h))
 
 
-def node_list(cfg):
-    """返回所有节点的 (key, name, lat, lng)：先景点，再每天的酒店。route_matrix.py 也用它。"""
-    trip = cfg["trip"]
+def trip_hotels(trip):
+    """每天住哪家酒店。没有定酒店时，暂用第一个候选酒店。"""
     days = int(trip["days"])
-    hotels = list(trip.get("hotels") or [trip["hotel"]])
+    hotels = list(trip.get("hotels") or ([trip["hotel"]] if trip.get("hotel") else trip["hotel_candidates"][:1]))
     while len(hotels) < days:
         hotels.append(hotels[-1])
+    return hotels[:days]
+
+
+def node_list(cfg):
+    """返回所有节点的 (key, name, lat, lng)：先景点，再每天的酒店。route_matrix.py 也用它。
+    酒店带 matrix_key 时用它作为矩阵里的键（compare_hotels.py 用来复用候选酒店的路网数据）。"""
     nodes = [(f"poi:{p.get('id', i)}", p["name"], p["lat"], p["lng"]) for i, p in enumerate(cfg["pois"])]
-    nodes += [(f"hotel:{d + 1}", h["name"], h["lat"], h["lng"]) for d, h in enumerate(hotels[:days])]
+    nodes += [(h.get("matrix_key", f"hotel:{d + 1}"), h["name"], h["lat"], h["lng"])
+              for d, h in enumerate(trip_hotels(cfg["trip"]))]
     return nodes
 
 
@@ -73,10 +79,7 @@ class Problem:
             self.day_end = min(self.day_end, self.day_start + float(mah) * 60)
         # 每天至少游玩时长（小时）：不满足的天数计入约束违反，避免某天几乎空着
         self.min_active = float(trip.get("min_active_hours", 0)) * 60
-        hotels = list(trip.get("hotels") or [trip["hotel"]])
-        while len(hotels) < self.days:
-            hotels.append(hotels[-1])
-        self.hotels = hotels[: self.days]
+        self.hotels = trip_hotels(trip)
         self.pois = cfg["pois"]
         self.n = len(self.pois)
         w = trip.get("weights", {})

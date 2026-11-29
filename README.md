@@ -10,6 +10,8 @@
 | 补充 | 出行日天气 | `weather.py`（Open-Meteo） |
 | 决策 | 提取、去重、打分、选酒店、权衡方案 | Claude（你的订阅） |
 | 优化 | 多目标蚁群优化排每日路线 | `moaco.py` |
+| 优化 | 候选酒店对比（每家各跑一遍路线优化） | `compare_hotels.py` |
+| 优化 | 多城市：城市顺序 + 晚数 + 机票/高铁 + 酒店 | `multicity.py` |
 
 插件跑在你的 Claude 订阅里，用到的数据服务都免费，**不需要任何 API Key**。只有页面采集需要安装 Playwright，其余脚本只用 Python 标准库。
 
@@ -50,6 +52,21 @@ python3 $S/geocode.py trips/杭州/trip.json                       # 修正坐�
 python3 $S/route_matrix.py trips/杭州/trip.json --out trips/杭州/matrix.json
 python3 $S/weather.py trips/杭州/trip.json
 python3 $S/moaco.py trips/杭州/trip.json --matrix trips/杭州/matrix.json --md trips/杭州/plan.md
+python3 $S/compare_hotels.py trips/杭州/trip.json --matrix trips/杭州/matrix.json   # 比较候选酒店
+python3 $S/multicity.py trips/三城/multicity.json --md trips/三城/multicity.md       # 多城市机票+酒店
+```
+
+### 例子：北京、杭州、重庆三城怎么选机票和酒店
+
+1. 告诉 Claude 出发地、日期、总晚数、人数，以及每个城市想住几晚。
+2. 用跟随模式在携程上搜索各段的机票和高铁，以及各城市的酒店。
+3. Claude 把采集到的信息整理成 `multicity.json`。`multicity.py` 一起优化城市顺序、每城晚数、每段班次和酒店，输出推荐、最省钱、最省时、最舒适四个方案。
+4. 对每个城市，用 `compare_hotels.py` 按真实路网的通勤时间比较候选酒店；用 `moaco.py` 排出每日路线。
+
+可以先用演示数据试一下（班次和酒店都是虚构的）：
+
+```bash
+python3 skills/plan-trip/scripts/multicity.py examples/multicity_demo.json --seed 42
 ```
 
 ## 算法
@@ -63,6 +80,7 @@ python3 $S/moaco.py trips/杭州/trip.json --matrix trips/杭州/matrix.json --m
 | 局部搜索 | 对每天的路线做 2-opt |
 | 帕累托存档 | 保存非支配解，超出容量时按拥挤距离裁剪。必去景点和每日最少时长用约束支配处理 |
 | 输出 | 帕累托前沿，加上推荐、最省时、最省钱、体验最佳四个代表方案 |
+| 多城市 | 蚂蚁依次决定城市顺序、每城晚数、每段班次、每城酒店。每 10 轮做一次局部搜索（单独替换一段班次或一家酒店）。在演示数据上，三个单目标的最优值和穷举结果一致 |
 
 用示例数据试跑算法：
 
@@ -84,9 +102,12 @@ skills/plan-trip/
   scripts/geocode.py   OpenStreetMap 坐标与开放时间
   scripts/route_matrix.py  OSRM 路网时间矩阵
   scripts/weather.py   Open-Meteo 天气
-  scripts/moaco.py     多目标蚁群优化算法
+  scripts/moaco.py     多目标蚁群优化算法（单城市每日路线）
+  scripts/compare_hotels.py  候选酒店对比
+  scripts/multicity.py 多城市机票/高铁 + 酒店优化
   reference/schema.md  trip.json 格式说明
-examples/hangzhou.json 示例数据（坐标和价格仅供演示）
+examples/hangzhou.json 示例数据，含候选酒店（坐标和价格仅供演示）
+examples/multicity_demo.json 上海出发三城演示数据（班次、价格、酒店均为虚构）
 ```
 
 ## 说明

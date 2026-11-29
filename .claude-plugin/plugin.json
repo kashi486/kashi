@@ -1,6 +1,6 @@
 {
   "name": "ctrip-trip-planner",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "脚本采集携程页面（整页截图）并补充坐标、路网时间、天气，Claude 筛选决策，多目标蚁群优化排路线。运行在 Claude 订阅里，不需要 API Key。",
   "author": { "name": "kashi" },
   "repository": "https://github.com/kashi486/kashi",

@@ -42,6 +42,15 @@ def main(argv=None):
 
     cfg = load_trip(args.trip)
     nodes = node_list(cfg)
+    # 候选酒店也算进去，compare_hotels.py 会用到
+    nodes += [(f"cand:{i}", h["name"], h["lat"], h["lng"])
+              for i, h in enumerate(cfg["trip"].get("hotel_candidates", []))]
+    seen, uniq = set(), []
+    for n in nodes:
+        if n[0] not in seen:
+            seen.add(n[0])
+            uniq.append(n)
+    nodes = uniq
     if len(nodes) > MAX_COORDS:
         print(f"节点太多（{len(nodes)} 个，上限 {MAX_COORDS}），请先筛掉一些候选景点。", file=sys.stderr)
         return 1

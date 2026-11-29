@@ -55,7 +55,8 @@ def main(argv=None):
     city = cfg["trip"].get("destination", "")
     places = [("景点", p) for p in cfg["pois"]]
     t = cfg["trip"]
-    places += [("酒店", h) for h in (t.get("hotels") or [t["hotel"]])]
+    places += [("酒店", h) for h in (t.get("hotels") or ([t["hotel"]] if t.get("hotel") else []))]
+    places += [("候选酒店", h) for h in t.get("hotel_candidates", [])]
 
     print(f"| 类型 | 名称 | 结果 | 坐标 | OSM 开放时间 |")
     print(f"|---|---|---|---|---|")

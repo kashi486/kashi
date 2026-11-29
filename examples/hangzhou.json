@@ -6,21 +6,197 @@
     "day_end": "21:30",
     "max_active_hours": 9,
     "min_active_hours": 5,
-    "hotel": {"name": "龙翔桥附近酒店（示例）", "lat": 30.2600, "lng": 120.1650},
-    "weights": {"time": 0.3, "cost": 0.2, "experience": 0.5}
+    "hotel": {
+      "name": "龙翔桥附近酒店（示例）",
+      "lat": 30.26,
+      "lng": 120.165
+    },
+    "weights": {
+      "time": 0.3,
+      "cost": 0.2,
+      "experience": 0.5
+    },
+    "hotel_candidates": [
+      {
+        "name": "龙翔桥·湖滨示例酒店",
+        "lat": 30.26,
+        "lng": 120.165,
+        "price_per_night": 680,
+        "rating": 4.7,
+        "coord_source": "estimated"
+      },
+      {
+        "name": "灵隐·西湖西侧示例民宿",
+        "lat": 30.244,
+        "lng": 120.114,
+        "price_per_night": 560,
+        "rating": 4.8,
+        "coord_source": "estimated"
+      },
+      {
+        "name": "杭州东站示例商务酒店",
+        "lat": 30.291,
+        "lng": 120.213,
+        "price_per_night": 360,
+        "rating": 4.5,
+        "coord_source": "estimated"
+      },
+      {
+        "name": "钱江新城示例酒店",
+        "lat": 30.245,
+        "lng": 120.211,
+        "price_per_night": 520,
+        "rating": 4.6,
+        "coord_source": "estimated"
+      }
+    ],
+    "nights": 3
   },
-  "transport": {"speed_kmh": 22, "detour_factor": 1.3, "overhead_min": 10, "cost_per_km": 2.5, "base_fare": 0},
+  "transport": {
+    "speed_kmh": 22,
+    "detour_factor": 1.3,
+    "overhead_min": 10,
+    "cost_per_km": 2.5,
+    "base_fare": 0
+  },
   "pois": [
-    {"id": "xihu", "name": "西湖断桥", "lat": 30.2593, "lng": 120.1508, "open": "00:00", "close": "23:59", "duration_min": 60, "price": 0, "score": 9, "must_visit": true, "coord_source": "estimated"},
-    {"id": "lingyin", "name": "灵隐寺·飞来峰", "lat": 30.2408, "lng": 120.1011, "open": "07:00", "close": "18:00", "duration_min": 150, "price": 75, "score": 9, "must_visit": true, "coord_source": "estimated"},
-    {"id": "leifeng", "name": "雷峰塔", "lat": 30.2311, "lng": 120.1489, "open": "08:00", "close": "20:00", "duration_min": 60, "price": 40, "score": 7, "coord_source": "estimated"},
-    {"id": "xixi", "name": "西溪湿地", "lat": 30.2702, "lng": 120.0631, "open": "08:30", "close": "17:30", "duration_min": 180, "price": 80, "score": 7, "coord_source": "estimated"},
-    {"id": "songcheng", "name": "宋城", "lat": 30.1728, "lng": 120.0956, "open": "10:00", "close": "21:00", "duration_min": 240, "price": 320, "score": 6, "coord_source": "estimated"},
-    {"id": "hefang", "name": "河坊街", "lat": 30.2420, "lng": 120.1680, "open": "09:00", "close": "22:00", "duration_min": 90, "price": 0, "score": 6, "coord_source": "estimated"},
-    {"id": "museum", "name": "浙江省博物馆（孤山馆区）", "lat": 30.2546, "lng": 120.1442, "open": "09:00", "close": "17:00", "duration_min": 90, "price": 0, "score": 7, "days": [2, 3], "coord_source": "estimated"},
-    {"id": "longjing", "name": "龙井村", "lat": 30.2263, "lng": 120.1177, "open": "00:00", "close": "23:59", "duration_min": 120, "price": 0, "score": 8, "coord_source": "estimated"},
-    {"id": "sudi", "name": "苏堤春晓", "lat": 30.2440, "lng": 120.1395, "open": "00:00", "close": "23:59", "duration_min": 60, "price": 0, "score": 8, "coord_source": "estimated"},
-    {"id": "liuhe", "name": "六和塔", "lat": 30.1991, "lng": 120.1305, "open": "07:00", "close": "17:30", "duration_min": 60, "price": 20, "score": 5, "coord_source": "estimated"},
-    {"id": "gongchen", "name": "拱宸桥·大运河", "lat": 30.3197, "lng": 120.1411, "open": "00:00", "close": "23:59", "duration_min": 90, "price": 0, "score": 6, "coord_source": "estimated"}
+    {
+      "id": "xihu",
+      "name": "西湖断桥",
+      "lat": 30.2593,
+      "lng": 120.1508,
+      "open": "00:00",
+      "close": "23:59",
+      "duration_min": 60,
+      "price": 0,
+      "score": 9,
+      "must_visit": true,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "lingyin",
+      "name": "灵隐寺·飞来峰",
+      "lat": 30.2408,
+      "lng": 120.1011,
+      "open": "07:00",
+      "close": "18:00",
+      "duration_min": 150,
+      "price": 75,
+      "score": 9,
+      "must_visit": true,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "leifeng",
+      "name": "雷峰塔",
+      "lat": 30.2311,
+      "lng": 120.1489,
+      "open": "08:00",
+      "close": "20:00",
+      "duration_min": 60,
+      "price": 40,
+      "score": 7,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "xixi",
+      "name": "西溪湿地",
+      "lat": 30.2702,
+      "lng": 120.0631,
+      "open": "08:30",
+      "close": "17:30",
+      "duration_min": 180,
+      "price": 80,
+      "score": 7,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "songcheng",
+      "name": "宋城",
+      "lat": 30.1728,
+      "lng": 120.0956,
+      "open": "10:00",
+      "close": "21:00",
+      "duration_min": 240,
+      "price": 320,
+      "score": 6,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "hefang",
+      "name": "河坊街",
+      "lat": 30.242,
+      "lng": 120.168,
+      "open": "09:00",
+      "close": "22:00",
+      "duration_min": 90,
+      "price": 0,
+      "score": 6,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "museum",
+      "name": "浙江省博物馆（孤山馆区）",
+      "lat": 30.2546,
+      "lng": 120.1442,
+      "open": "09:00",
+      "close": "17:00",
+      "duration_min": 90,
+      "price": 0,
+      "score": 7,
+      "days": [
+        2,
+        3
+      ],
+      "coord_source": "estimated"
+    },
+    {
+      "id": "longjing",
+      "name": "龙井村",
+      "lat": 30.2263,
+      "lng": 120.1177,
+      "open": "00:00",
+      "close": "23:59",
+      "duration_min": 120,
+      "price": 0,
+      "score": 8,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "sudi",
+      "name": "苏堤春晓",
+      "lat": 30.244,
+      "lng": 120.1395,
+      "open": "00:00",
+      "close": "23:59",
+      "duration_min": 60,
+      "price": 0,
+      "score": 8,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "liuhe",
+      "name": "六和塔",
+      "lat": 30.1991,
+      "lng": 120.1305,
+      "open": "07:00",
+      "close": "17:30",
+      "duration_min": 60,
+      "price": 20,
+      "score": 5,
+      "coord_source": "estimated"
+    },
+    {
+      "id": "gongchen",
+      "name": "拱宸桥·大运河",
+      "lat": 30.3197,
+      "lng": 120.1411,
+      "open": "00:00",
+      "close": "23:59",
+      "duration_min": 90,
+      "price": 0,
+      "score": 6,
+      "coord_source": "estimated"
+    }
   ]
 }

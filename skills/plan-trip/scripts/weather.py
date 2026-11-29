@@ -36,7 +36,7 @@ def main(argv=None):
         return 1
     start = dt.date.fromisoformat(t["start_date"])
     end = start + dt.timedelta(days=int(t["days"]) - 1)
-    h = t.get("hotel") or t["hotels"][0]
+    h = t.get("hotel") or (t.get("hotels") or t["hotel_candidates"])[0]
     lat, lng = h["lat"], h["lng"]
 
     def fetch(basis):
